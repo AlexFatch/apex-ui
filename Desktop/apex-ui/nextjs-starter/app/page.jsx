@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import {
   AreaChart,
   Area,
@@ -915,25 +916,67 @@ export default function App() {
           </span>
         </div>
         <div style={{ display: "flex", gap: 4 }}>
-          {["Overview", "Components", "Docs"].map((n) => (
-            <button
-              key={n}
-              onClick={() => setNav(n)}
-              style={{
-                padding: "8px 16px",
-                borderRadius: 8,
-                border: "none",
-                background: nav === n ? T.glow : "transparent",
-                color: nav === n ? T.gold : T.muted,
-                fontWeight: 600,
-                fontSize: ".82rem",
-                letterSpacing: ".04em",
-                cursor: "pointer",
-              }}
-            >
-              {n}
-            </button>
-          ))}
+          {["Overview", "Components", "Docs"].map((n) =>
+            n === "Overview" ? (
+              <button
+                key={n}
+                onClick={() => setNav(n)}
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: nav === n ? T.glow : "transparent",
+                  color: nav === n ? T.gold : T.muted,
+                  fontWeight: 600,
+                  fontSize: ".82rem",
+                  letterSpacing: ".04em",
+                  cursor: "pointer",
+                }}
+              >
+                {n}
+              </button>
+            ) : n === "Components" ? (
+              <Link
+                key={n}
+                href="/components"
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: "transparent",
+                  color: T.muted,
+                  fontWeight: 600,
+                  fontSize: ".82rem",
+                  letterSpacing: ".04em",
+                  textDecoration: "none",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {n}
+              </Link>
+            ) : (
+              <Link
+                key={n}
+                href="/docs"
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: "transparent",
+                  color: T.muted,
+                  fontWeight: 600,
+                  fontSize: ".82rem",
+                  letterSpacing: ".04em",
+                  textDecoration: "none",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {n}
+              </Link>
+            ),
+          )}
         </div>
         <button
           onClick={() => setDark((d) => !d)}
