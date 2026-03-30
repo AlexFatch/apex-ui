@@ -11,11 +11,15 @@
   "dependencies": {
     "@supabase/auth-helpers-nextjs": "^0.15.0",
     "@supabase/supabase-js": "^2.100.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "next": "^14.0.0",
     "next-auth": "^4.24.13",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "recharts": "^2.8.0"
+    "recharts": "^2.8.0",
+    "resend": "^6.9.4",
+    "schedule": "^0.5.0"
   },
   "devDependencies": {
     "@types/node": "25.5.0",
