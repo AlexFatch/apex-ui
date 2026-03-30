@@ -1,0 +1,24 @@
+{
+  "name": "apex-ui",
+  "version": "1.0.0",
+  "description": "Production-grade React + Tailwind component library for e-commerce & analytics dashboards.",
+  "keywords": ["react","tailwind","dashboard","analytics","ecommerce","components","charts","kpi","ai"],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "import": "./dist/index.mjs", "require": "./dist/index.js", "types": "./dist/index.d.ts" },
+    "./styles": "./dist/apex-theme.css"
+  },
+  "files": ["dist","README.md","LICENSE"],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --external react --external recharts",
+    "build:css": "cp src/lib/apex-theme.css dist/apex-theme.css",
+    "dev": "tsup src/index.ts --format esm --watch",
+    "prepublishOnly": "npm run build && npm run build:css"
+  },
+  "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0", "recharts": ">=2.0.0" },
+  "devDependencies": { "@types/react": "^18.0.0", "tsup": "^8.0.0", "typescript": "^5.0.0" },
+  "dependencies": { "recharts": "^2.8.0" }
+}

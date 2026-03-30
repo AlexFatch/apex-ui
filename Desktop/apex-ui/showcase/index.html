@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>APEX UI — Component Library Showcase</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --apex-bg:#0e0e10; --apex-surface:#16161a; --apex-surface2:#1e1e24;
+  --apex-border:rgba(255,255,255,0.07); --apex-text:#f0ede8; --apex-muted:#7a7885;
+  --apex-accent:#f5a623; --apex-accent2:#e8813a;
+  --apex-success:#3ecf8e; --apex-danger:#ff5a5a; --apex-glow:rgba(245,166,35,0.15);
+  --apex-chart-1:#f5a623; --apex-chart-2:#e8813a; --apex-chart-3:#3ecf8e; --apex-chart-4:#7a7885;
+}
+.light {
+  --apex-bg:#f5f3ef; --apex-surface:#ffffff; --apex-surface2:#efefeb;
+  --apex-border:rgba(0,0,0,0.08); --apex-text:#1a1a1e; --apex-muted:#8a8794;
+  --apex-accent:#d4880a; --apex-accent2:#c26b1e;
+  --apex-success:#1a9e63; --apex-danger:#e03e3e; --apex-glow:rgba(212,136,10,0.12);
+  --apex-chart-1:#d4880a; --apex-chart-2:#c26b1e; --apex-chart-3:#1a9e63; --apex-chart-4:#aaa8b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--apex-bg);color:var(--apex-text);transition:background .3s,color .3s;}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-thumb{background:var(--apex-accent);border-radius:2px;}
+@keyframes apex-fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes apex-pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+@keyframes apex-spin{to{transform:rotate(360deg)}}
+.apex-fade-up{animation:apex-fade-up .55s cubic-bezier(.22,1,.36,1) both}
+
+/* Code block */
+.code-block{background:var(--apex-surface2);border:1px solid var(--apex-border);border-radius:10px;padding:16px 20px;font-family:'DM Mono',monospace;font-size:.78rem;line-height:1.7;color:var(--apex-muted);overflow-x:auto;position:relative;}
+.code-block .kw{color:var(--apex-accent);} .code-block .str{color:var(--apex-success);} .code-block .cm{color:#555560;}
+.copy-btn{position:absolute;top:10px;right:10px;background:var(--apex-surface);border:1px solid var(--apex-border);color:var(--apex-muted);border-radius:6px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:.7rem;cursor:pointer;transition:all .15s;}
+.copy-btn:hover{color:var(--apex-accent);border-color:rgba(245,166,35,.3);}
+
+/* Tabs */
+.tab{padding:8px 18px;border-radius:8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;cursor:pointer;border:1px solid transparent;transition:all .15s;color:var(--apex-muted);}
+.tab:hover{color:var(--apex-text);background:var(--apex-surface2);}
+.tab.active{color:var(--apex-accent);background:var(--apex-glow);border-color:rgba(245,166,35,.2);}
+
+/* Section header */
+.section-tag{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--apex-glow);color:var(--apex-accent);border:1px solid rgba(245,166,35,.2);margin-bottom:12px;}
+
+/* Nav pill */
+.nav-pill{padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--apex-muted);transition:all .15s;}
+.nav-pill:hover{color:var(--apex-text);background:var(--apex-surface2);}
+.nav-pill.active{color:var(--apex-accent);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef} = React;
+const {AreaChart,Area,BarChart,Bar,PieChart,Pie,Cell,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer} = Recharts;
+
+// ─── Shared helpers ─────────────────────────────────────────────────
+
+function AnimatedNumber({value,prefix='',suffix='',duration=900}){
+  const [d,setD]=useState(0);
+  useEffect(()=>{
+    const s=Date.now();
+    const t=setInterval(()=>{
+      const p=Math.min((Date.now()-s)/duration,1);
+      const e=1-Math.pow(1-p,3);
+      setD(Math.floor(e*value));
+      if(p===1)clearInterval(t);
+    },16);
+    return()=>clearInterval(t);
+  },[value]);
+  return <span>{prefix}{d>=1000?d.toLocaleString():d}{suffix}</span>;
+}
+
+function TrendBadge({trend}){
+  const up=trend>=0;
+  return <span style={{display:'inline-flex',alignItems:'center',gap:3,padding:'2px 8px',borderRadius:6,fontFamily:'"DM Mono"',fontSize:'.72rem',fontWeight:500,background:up?'rgba(62,207,142,.12)':'rgba(255,90,90,.12)',color:up?'var(--apex-success)':'var(--apex-danger)',border:`1px solid ${up?'rgba(62,207,142,.2)':'rgba(255,90,90,.2)'}`}}>{up?'▲':'▼'} {Math.abs(trend)}%</span>;
+}
+
+function Card({children,style={},hover=true}){
+  const [h,setH]=useState(false);
+  return <div style={{background:'var(--apex-surface)',border:`1px solid ${h&&hover?'rgba(245,166,35,.3)':'var(--apex-border)'}`,borderRadius:16,padding:24,transition:'border-color .2s, box-shadow .2s',boxShadow:h&&hover?'0 0 0 1px rgba(245,166,35,.1),0 8px 40px rgba(0,0,0,.25)':'none',...style}} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}>{children}</div>;
+}
+
+function CodeBlock({code,id}){
+  const [copied,setCopied]=useState(false);
+  const copy=()=>{navigator.clipboard?.writeText(code);setCopied(true);setTimeout(()=>setCopied(false),1500);};
+  return <div className="code-block"><button className="copy-btn" onClick={copy}>{copied?'✓ Copied':'Copy'}</button><pre style={{whiteSpace:'pre-wrap',wordBreak:'break-word'}}>{code}</pre></div>;
+}
+
+function SectionHeader({tag,title,desc}){
+  return <div style={{marginBottom:32}}>
+    <div className="section-tag">✦ {tag}</div>
+    <h2 style={{fontSize:'1.5rem',fontWeight:800,letterSpacing:'-.02em',marginBottom:8}}>{title}</h2>
+    <p style={{color:'var(--apex-muted)',fontSize:'.88rem',lineHeight:1.6,maxWidth:560}}>{desc}</p>
+  </div>;
+}
+
+// ─── Sample Data ─────────────────────────────────────────────────────
+
+const revenueData=[
+  {m:'Aug',rev:42000,orders:310},{m:'Sep',rev:55000,orders:398},
+  {m:'Oct',rev:49000,orders:352},{m:'Nov',rev:78000,orders:601},
+  {m:'Dec',rev:96000,orders:740},{m:'Jan',rev:61000,orders:445},
+  {m:'Feb',rev:72000,orders:521},{m:'Mar',rev:88000,orders:634},
+];
+const categoryData=[
+  {name:'Electronics',value:38},{name:'Apparel',value:27},
+  {name:'Home & Garden',value:18},{name:'Sports',value:17},
+];
+const sparkData=[{v:30},{v:45},{v:38},{v:60},{v:55},{v:72},{v:68},{v:88}];
+const tableData=[
+  {product:'ProMax Wireless Earbuds',units:1240,revenue:62000,growth:18},
+  {product:'Urban Sneaker Pack',units:984,revenue:49200,growth:11},
+  {product:'Smart Desk Lamp X3',units:762,revenue:30480,growth:-3},
+  {product:'Fitness Tracker Band',units:641,revenue:25640,growth:24},
+  {product:'Ceramic Pour-Over Set',units:528,revenue:21120,growth:7},
+  {product:'Noise-Cancel Headset',units:491,revenue:19640,growth:15},
+  {product:'Bamboo Yoga Mat',units:415,revenue:12450,growth:9},
+  {product:'Cold Brew Coffee Kit',units:387,revenue:11610,growth:-1},
+];
+
+const COLORS_D=['#f5a623','#e8813a','#3ecf8e','#7a7885'];
+const COLORS_L=['#d4880a','#c26b1e','#1a9e63','#aaa8b8'];
+
+// ─── KPI Section ─────────────────────────────────────────────────────
+
+function KPISection(){
+  const variants=[
+    {label:'Total Revenue',value:88000,prefix:'$',trend:18,sublabel:'vs $74,500 last month'},
+    {label:'Total Orders',value:634,trend:12,sublabel:'3.8% conversion rate'},
+    {label:'Avg Order Value',value:138,prefix:'$',suffix:'.80',trend:5,sublabel:'↑ upsell working'},
+    {label:'Refund Rate',value:2,suffix:'.1%',trend:-3,sublabel:'Industry avg: 3.5%'},
+  ];
+  return <section id="kpi">
+    <SectionHeader tag="KPI CARDS" title="Metrics & KPI Cards" desc="Animated counters, trend badges, sparklines. Three variants for every layout need."/>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,marginBottom:24}}>
+      {variants.map((v,i)=>(
+        <Card key={i}>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <span style={{fontSize:'.72rem',fontWeight:600,letterSpacing:'.12em',textTransform:'uppercase',color:'var(--apex-muted)'}}>{v.label}</span>
+            <div style={{display:'flex',alignItems:'flex-end',gap:10}}>
+              <span style={{fontFamily:'"DM Mono"',fontSize:'2rem',fontWeight:500,letterSpacing:'-.02em'}}>
+                <AnimatedNumber value={v.value} prefix={v.prefix||''} suffix={v.suffix||''}/>
+              </span>
+              <div style={{marginBottom:6}}><TrendBadge trend={v.trend}/></div>
+            </div>
+            <span style={{fontSize:'.75rem',color:'var(--apex-muted)'}}>{v.sublabel}</span>
+          </div>
+        </Card>
+      ))}
+    </div>
+    {/* Mini variant */}
+    <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:12,marginBottom:24}}>
+      {[{label:'Sessions',value:'48,291',trend:9},{label:'Bounce Rate',value:'34.2%',trend:-5}].map((v,i)=>(
+        <div key={i} style={{background:'var(--apex-surface)',border:'1px solid var(--apex-border)',borderRadius:10,padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <span style={{fontSize:'.72rem',fontWeight:600,letterSpacing:'.08em',textTransform:'uppercase',color:'var(--apex-muted)'}}>{v.label}</span>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <span style={{fontFamily:'"DM Mono"',fontSize:'1rem',fontWeight:500}}>{v.value}</span>
+            <TrendBadge trend={v.trend}/>
+          </div>
+        </div>
+      ))}
+    </div>
+    <CodeBlock code={`import { KpiCard, KpiCardMini, KpiCardSparkline } from 'apex-ui';
+
+// Standard card
+<KpiCard
+  label="Total Revenue"
+  value={88000}
+  prefix="$"
+  trend={18}
+  sublabel="vs last month"
+  animate
+/>
+
+// Mini card
+<KpiCardMini label="Sessions" value={48291} trend={9} />
+
+// With sparkline
+<KpiCardSparkline
+  label="Revenue Trend"
+  value={88000}
+  prefix="$"
+  trend={18}
+  data={[{v:30},{v:45},{v:72},{v:88}]}
+/>`}/>
+  </section>;
+}
+
+// ─── Charts Section ───────────────────────────────────────────────────
+
+function ChartsSection({isDark}){
+  const C=isDark?COLORS_D:COLORS_L;
+  const CustomTip=({active,payload,label})=>{
+    if(!active||!payload?.length)return null;
+    return <div style={{background:'var(--apex-surface)',border:'1px solid var(--apex-border)',borderRadius:10,padding:'10px 14px',fontFamily:'"DM Mono"',fontSize:'.78rem'}}>
+      <div style={{color:'var(--apex-muted)',marginBottom:4}}>{label}</div>
+      {payload.map((p,i)=><div key={i} style={{color:p.color}}>{p.name}: {typeof p.value==='number'&&p.name==='Revenue'?'$'+p.value.toLocaleString():p.value}</div>)}
+    </div>;
+  };
+  return <section id="charts">
+    <SectionHeader tag="CHARTS" title="Chart Components" desc="Area, Bar, and Donut charts built on Recharts with APEX theming — gradient fills, custom tooltips, and CSS variable colors."/>
+    <div style={{display:'grid',gridTemplateColumns:'2fr 1fr',gap:16,marginBottom:16}}>
+      <Card>
+        <div style={{fontWeight:700,fontSize:'.85rem',letterSpacing:'.04em',marginBottom:4}}>AREA CHART — ApexAreaChart</div>
+        <div style={{color:'var(--apex-muted)',fontSize:'.72rem',fontFamily:'"DM Mono"',marginBottom:20}}>Multi-series with gradient fills</div>
+        <ResponsiveContainer width="100%" height={200}>
+          <AreaChart data={revenueData} margin={{top:5,right:5,bottom:0,left:0}}>
+            <defs>
+              <linearGradient id="ag1" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C[0]} stopOpacity={.25}/><stop offset="95%" stopColor={C[0]} stopOpacity={0}/></linearGradient>
+              <linearGradient id="ag2" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C[2]} stopOpacity={.2}/><stop offset="95%" stopColor={C[2]} stopOpacity={0}/></linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--apex-border)" vertical={false}/>
+            <XAxis dataKey="m" tick={{fill:'var(--apex-muted)',fontSize:11,fontFamily:'"DM Mono"'}} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fill:'var(--apex-muted)',fontSize:11,fontFamily:'"DM Mono"'}} axisLine={false} tickLine={false} tickFormatter={v=>`$${(v/1000).toFixed(0)}k`}/>
+            <Tooltip content={<CustomTip/>}/>
+            <Area type="monotone" dataKey="rev" name="Revenue" stroke={C[0]} strokeWidth={2} fill="url(#ag1)" dot={false}/>
+            <Area type="monotone" dataKey="orders" name="Orders" stroke={C[2]} strokeWidth={2} fill="url(#ag2)" dot={false}/>
+          </AreaChart>
+        </ResponsiveContainer>
+      </Card>
+      <Card style={{display:'flex',flexDirection:'column'}}>
+        <div style={{fontWeight:700,fontSize:'.85rem',letterSpacing:'.04em',marginBottom:4}}>DONUT — ApexDonutChart</div>
+        <div style={{color:'var(--apex-muted)',fontSize:'.72rem',fontFamily:'"DM Mono"',marginBottom:12}}>With legend</div>
+        <ResponsiveContainer width="100%" height={150}>
+          <PieChart>
+            <Pie data={categoryData} cx="50%" cy="50%" innerRadius={42} outerRadius={68} paddingAngle={3} dataKey="value">
+              {categoryData.map((_,i)=><Cell key={i} fill={C[i]} stroke="transparent"/>)}
+            </Pie>
+            <Tooltip formatter={v=>`${v}%`} contentStyle={{background:'var(--apex-surface)',border:'1px solid var(--apex-border)',borderRadius:8,fontFamily:'"DM Mono"',fontSize:11}}/>
+          </PieChart>
+        </ResponsiveContainer>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px 12px',marginTop:8}}>
+          {categoryData.map((d,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:6,fontSize:'.72rem'}}>
+            <div style={{width:8,height:8,borderRadius:2,background:C[i],flexShrink:0}}/>
+            <span style={{color:'var(--apex-muted)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
+            <span style={{marginLeft:'auto',fontFamily:'"DM Mono"',fontWeight:500}}>{d.value}%</span>
+          </div>)}
+        </div>
+      </Card>
+    </div>
+    <Card style={{marginBottom:16}}>
+      <div style={{fontWeight:700,fontSize:'.85rem',letterSpacing:'.04em',marginBottom:4}}>BAR CHART — ApexBarChart</div>
+      <div style={{color:'var(--apex-muted)',fontSize:'.72rem',fontFamily:'"DM Mono"',marginBottom:20}}>Monthly orders comparison</div>
+      <ResponsiveContainer width="100%" height={180}>
+        <BarChart data={revenueData} margin={{top:5,right:5,bottom:0,left:0}} barCategoryGap="40%">
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--apex-border)" vertical={false}/>
+          <XAxis dataKey="m" tick={{fill:'var(--apex-muted)',fontSize:11,fontFamily:'"DM Mono"'}} axisLine={false} tickLine={false}/>
+          <YAxis tick={{fill:'var(--apex-muted)',fontSize:11,fontFamily:'"DM Mono"'}} axisLine={false} tickLine={false}/>
+          <Tooltip content={<CustomTip/>} cursor={{fill:'var(--apex-surface2)'}}/>
+          <Bar dataKey="orders" name="Orders" fill={C[0]} radius={[4,4,0,0]}/>
+        </BarChart>
+      </ResponsiveContainer>
+    </Card>
+    <CodeBlock code={`import { ApexAreaChart, ApexBarChart, ApexDonutChart } from 'apex-ui';
+
+<ApexAreaChart
+  data={revenueData}
+  series={[
+    { key: 'revenue', label: 'Revenue', color: 'var(--apex-chart-1)' },
+    { key: 'orders',  label: 'Orders',  color: 'var(--apex-chart-3)' },
+  ]}
+  xKey="month"
+  height={240}
+  formatY={v => \`$\${(v/1000).toFixed(0)}k\`}
+/>
+
+<ApexDonutChart
+  data={[
+    { name: 'Electronics', value: 38 },
+    { name: 'Apparel',     value: 27 },
+  ]}
+  showLegend
+/>`}/>
+  </section>;
+}
+
+// ─── Tables Section ───────────────────────────────────────────────────
+
+function TablesSection(){
+  const [sort,setSort]=useState({key:'units',dir:'desc'});
+  const [query,setQuery]=useState('');
+  const [page,setPage]=useState(0);
+  const pageSize=5;
+
+  const filtered=tableData.filter(r=>r.product.toLowerCase().includes(query.toLowerCase()));
+  const sorted=[...filtered].sort((a,b)=>sort.dir==='desc'?b[sort.key]-a[sort.key]:a[sort.key]-b[sort.key]);
+  const paged=sorted.slice(page*pageSize,(page+1)*pageSize);
+  const pageCount=Math.ceil(sorted.length/pageSize);
+
+  const handleSort=key=>{
+    setSort(s=>s.key===key?{key,dir:s.dir==='desc'?'asc':'desc'}:{key,dir:'desc'});
+    setPage(0);
+  };
+
+  return <section id="tables">
+    <SectionHeader tag="TABLES" title="Data Table" desc="Sortable, searchable, paginated. Includes built-in ProgressCell and TrendCell renderers."/>
+    <Card hover={false}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,flexWrap:'wrap',gap:12}}>
+        <div>
+          <div style={{fontWeight:700,fontSize:'.88rem',letterSpacing:'.04em'}}>TOP PRODUCTS</div>
+          <div style={{color:'var(--apex-muted)',fontSize:'.72rem',fontFamily:'"DM Mono"'}}>Click column header to sort</div>
+        </div>
+        <input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Search products..." style={{background:'var(--apex-surface2)',border:'1px solid var(--apex-border)',borderRadius:8,padding:'8px 14px',fontFamily:'"DM Mono"',fontSize:'.82rem',color:'var(--apex-text)',outline:'none',width:220}}/>
+      </div>
+
+      {/* Header */}
+      <div style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1.5fr 1fr',gap:12,padding:'0 0 10px',borderBottom:'1px solid var(--apex-border)'}}>
+        {[['product','PRODUCT',false],['units','UNITS',true],['revenue','REVENUE',true],['bar','SHARE',false],['growth','GROWTH',true]].map(([k,l,sortable])=>(
+          <div key={k} onClick={()=>sortable&&handleSort(k)} style={{fontSize:'.7rem',fontWeight:600,letterSpacing:'.1em',textTransform:'uppercase',color:sort.key===k?'var(--apex-accent)':'var(--apex-muted)',cursor:sortable?'pointer':'default',userSelect:'none',display:'flex',alignItems:'center',gap:4}}>
+            {l}{sortable&&sort.key===k&&<span>{sort.dir==='desc'?'↓':'↑'}</span>}
+          </div>
+        ))}
+      </div>
+
+      {/* Rows */}
+      {paged.map((r,i)=>(
+        <div key={i} style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1.5fr 1fr',gap:12,padding:'14px 0',borderBottom:i<paged.length-1?'1px solid var(--apex-border)':'none',alignItems:'center',transition:'background .15s',borderRadius:6}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:28,height:28,borderRadius:8,background:`hsl(${30+i*30},60%,20%)`,border:'1px solid var(--apex-border)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,flexShrink:0}}>{'📦📱👟💡🏃🎧🧘☕'.split('')[i]||'📦'}</div>
+            <span style={{fontWeight:600,fontSize:'.83rem',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.product}</span>
+          </div>
+          <span style={{fontFamily:'"DM Mono"',fontSize:'.83rem'}}>{r.units.toLocaleString()}</span>
+          <span style={{fontFamily:'"DM Mono"',fontSize:'.83rem'}}>${r.revenue.toLocaleString()}</span>
+          <div>
+            <div style={{height:4,borderRadius:2,background:'var(--apex-surface2)',overflow:'hidden'}}>
+              <div style={{height:'100%',borderRadius:2,background:'linear-gradient(90deg,var(--apex-accent2),var(--apex-accent))',width:`${(r.units/1240*100).toFixed(0)}%`,transition:'width .8s cubic-bezier(.22,1,.36,1)'}}/>
+            </div>
+          </div>
+          <TrendBadge trend={r.growth}/>
+        </div>
+      ))}
+
+      {/* Pagination */}
+      {pageCount>1&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingTop:14,fontSize:'.78rem',color:'var(--apex-muted)'}}>
+        <span style={{fontFamily:'"DM Mono"'}}>{page*pageSize+1}–{Math.min((page+1)*pageSize,sorted.length)} of {sorted.length}</span>
+        <div style={{display:'flex',gap:4}}>
+          {[{l:'‹',t:page-1,d:page===0},{l:'›',t:page+1,d:page>=pageCount-1}].map(({l,t,d})=>(
+            <button key={l} disabled={d} onClick={()=>setPage(t)} style={{padding:'4px 12px',borderRadius:6,border:'1px solid var(--apex-border)',background:'transparent',color:d?'var(--apex-border)':'var(--apex-muted)',fontFamily:'"DM Mono"',fontSize:'.78rem',cursor:d?'not-allowed':'pointer'}}>{l}</button>
+          ))}
+        </div>
+      </div>}
+    </Card>
+
+    <div style={{marginTop:16}}>
+      <CodeBlock code={`import { ApexTable, ProgressCell, TrendCell } from 'apex-ui';
+
+const columns = [
+  { key: 'product',  label: 'Product' },
+  { key: 'units',    label: 'Units',   sortable: true },
+  { key: 'revenue',  label: 'Revenue', sortable: true,
+    render: (v) => \`$\${v.toLocaleString()}\` },
+  { key: 'units',    label: 'Share',
+    render: (v) => <ProgressCell value={v} max={1240} /> },
+  { key: 'growth',   label: 'Growth',
+    render: (v) => <TrendCell value={v} /> },
+];
+
+<ApexTable
+  columns={columns}
+  data={tableData}
+  searchable
+  searchKeys={['product']}
+  pageSize={5}
+  onRowClick={(row) => console.log(row)}
+/>`}/>
+    </div>
+  </section>;
+}
+
+// ─── AI Section ───────────────────────────────────────────────────────
+
+function AISection(){
+  const [insight,setInsight]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [generated,setGenerated]=useState(false);
+
+  const generate=async()=>{
+    setLoading(true);setInsight('');
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          messages:[{role:'user',content:`You are an e-commerce analytics AI. Analyse this data:
+- Revenue: $88,000 (+18% MoM), Orders: 634 (+12%), AOV: $138.80 (+5%), Refund: 2.1%
+- Top: ProMax Wireless Earbuds (+18%), Declining: Smart Desk Lamp (-3%)
+- Electronics 38%, Apparel 27%, Home 18%, Sports 17%
+Give 3 sharp numbered insights, each 1-2 sentences. Be specific and actionable.`}]
+        })
+      });
+      const data=await res.json();
+      setInsight(data.content?.find(b=>b.type==='text')?.text||'No insight.');
+      setGenerated(true);
+    }catch(e){setInsight('⚠ Connect your API key to enable live AI insights.');}
+    setLoading(false);
+  };
+
+  return <section id="ai">
+    <SectionHeader tag="AI PANELS" title="AI Insight Components" desc="Plug-and-play Claude API integration. Pass a prompt, get live business intelligence. Works with your own proxy endpoint too."/>
+    <div style={{background:'linear-gradient(135deg,var(--apex-surface) 0%,var(--apex-surface2) 100%)',border:'1px solid var(--apex-border)',borderLeft:'3px solid var(--apex-accent)',borderRadius:16,padding:24,position:'relative',overflow:'hidden',marginBottom:16}}>
+      <div style={{position:'absolute',top:0,right:0,width:200,height:200,background:'radial-gradient(circle,var(--apex-glow) 0%,transparent 70%)',pointerEvents:'none'}}/>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <div style={{width:28,height:28,borderRadius:8,background:'var(--apex-glow)',border:'1px solid rgba(245,166,35,.3)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}>✦</div>
+          <span style={{fontWeight:700,fontSize:'.9rem',letterSpacing:'.05em'}}>AI INTELLIGENCE</span>
+          <span style={{padding:'3px 10px',borderRadius:20,fontSize:'.7rem',fontWeight:700,letterSpacing:'.05em',background:'rgba(245,166,35,.1)',color:'var(--apex-accent)',border:'1px solid rgba(245,166,35,.2)'}}>POWERED</span>
+        </div>
+        <button onClick={generate} disabled={loading} style={{background:loading?'var(--apex-surface2)':'linear-gradient(135deg,var(--apex-accent2),var(--apex-accent))',color:loading?'var(--apex-muted)':'#0e0e10',border:'none',borderRadius:8,padding:'8px 16px',fontFamily:'Syne',fontWeight:700,fontSize:'.78rem',letterSpacing:'.08em',cursor:loading?'not-allowed':'pointer',display:'flex',alignItems:'center',gap:8,transition:'all .2s'}}>
+          {loading?<><div style={{width:14,height:14,border:'2px solid var(--apex-border)',borderTopColor:'var(--apex-muted)',borderRadius:'50%',animation:'apex-spin .7s linear infinite'}}/><span>ANALYSING...</span></>:(generated?'↻ REFRESH':'⚡ GENERATE')}
+        </button>
+      </div>
+      {!insight&&!loading&&<p style={{color:'var(--apex-muted)',fontSize:'.85rem',lineHeight:1.6}}>Click <strong style={{color:'var(--apex-accent)'}}>⚡ GENERATE</strong> to get live AI-powered insights from Claude based on your dashboard data.</p>}
+      {loading&&<div style={{display:'flex',alignItems:'center',gap:12}}>
+        {[0,1,2].map(i=><span key={i} style={{width:6,height:6,borderRadius:'50%',background:'var(--apex-accent)',animation:`apex-pulse-dot 1.2s ease-in-out ${i*.2}s infinite`,display:'block'}}/>)}
+        <span style={{color:'var(--apex-muted)',fontSize:'.82rem',marginLeft:4}}>Analysing your sales data with Claude...</span>
+      </div>}
+      {insight&&!loading&&<div style={{fontSize:'.88rem',lineHeight:1.8,color:'var(--apex-text)',fontFamily:'"DM Mono"',fontWeight:300,whiteSpace:'pre-wrap',animation:'apex-fade-up .4s both'}}>{insight}</div>}
+    </div>
+    <CodeBlock code={`import { AiInsightPanel } from 'apex-ui';
+
+// With direct API key (dev/demo only)
+<AiInsightPanel
+  title="Sales Intelligence"
+  prompt={\`Analyse this data:
+  - Revenue: $88,000 (+18% MoM)
+  - Orders: 634, AOV: $138.80
+  Give 3 actionable insights.\`}
+  apiKey={process.env.ANTHROPIC_API_KEY}
+/>
+
+// With your own backend proxy (recommended for production)
+<AiInsightPanel
+  title="Inventory Intelligence"
+  prompt={buildInventoryPrompt(stockData)}
+  proxyUrl="/api/ai-insights"
+/>`}/>
+  </section>;
+}
+
+// ─── Theming Section ─────────────────────────────────────────────────
+
+function ThemingSection(){
+  return <section id="theming">
+    <SectionHeader tag="THEMING" title="Design Tokens & Theming" desc="All components use CSS custom properties. Override once, everything updates. Supports dark, light, and fully custom themes."/>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
+      <Card>
+        <div style={{fontWeight:700,fontSize:'.82rem',marginBottom:12,letterSpacing:'.04em'}}>CSS VARIABLES</div>
+        {[['--apex-bg','Background'],['--apex-surface','Card surface'],['--apex-accent','Brand color'],['--apex-success','Positive trend'],['--apex-danger','Negative trend'],['--apex-muted','Labels & secondary']].map(([k,l])=>(
+          <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--apex-border)'}}>
+            <code style={{fontFamily:'"DM Mono"',fontSize:'.75rem',color:'var(--apex-accent)'}}>{k}</code>
+            <span style={{fontSize:'.75rem',color:'var(--apex-muted)'}}>{l}</span>
+          </div>
+        ))}
+      </Card>
+      <Card>
+        <div style={{fontWeight:700,fontSize:'.82rem',marginBottom:12,letterSpacing:'.04em'}}>TAILWIND TOKENS</div>
+        {[['apex-bg','bg-apex-bg'],['apex-surface','bg-apex-surface'],['apex-accent','text-apex-accent'],['apex-success','text-apex-success'],['apex-muted','text-apex-muted'],['apex-border','border-apex-border']].map(([,cls])=>(
+          <div key={cls} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--apex-border)'}}>
+            <code style={{fontFamily:'"DM Mono"',fontSize:'.75rem',color:'var(--apex-success)'}}>{cls}</code>
+          </div>
+        ))}
+      </Card>
+    </div>
+    <CodeBlock code={`/* Custom brand override — just swap the accent */
+:root {
+  --apex-accent:  #7c3aed;   /* Purple brand */
+  --apex-accent2: #6d28d9;
+  --apex-glow:    rgba(124, 58, 237, 0.15);
+}
+
+/* Or use Tailwind in your component */
+<div className="bg-apex-surface border border-apex-border rounded-apex-lg p-6">
+  <span className="text-apex-muted font-mono text-label uppercase tracking-widest">
+    Revenue
+  </span>
+  <span className="text-apex-accent font-mono text-metric">
+    $88,000
+  </span>
+</div>`}/>
+  </section>;
+}
+
+// ─── Main App ─────────────────────────────────────────────────────────
+
+function App(){
+  const [isDark,setIsDark]=useState(true);
+  const [activeSection,setActiveSection]=useState('kpi');
+  const sections=['kpi','charts','tables','ai','theming'];
+
+  useEffect(()=>{
+    document.body.className=isDark?'':'light';
+  },[isDark]);
+
+  const scrollTo=id=>{
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+    setActiveSection(id);
+  };
+
+  return <div style={{minHeight:'100vh',background:'var(--apex-bg)'}}>
+    {/* Hero */}
+    <div style={{borderBottom:'1px solid var(--apex-border)',background:'var(--apex-bg)',padding:'64px 48px 48px',textAlign:'center',position:'relative',overflow:'hidden'}}>
+      <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:600,height:300,background:'radial-gradient(ellipse,rgba(245,166,35,.08) 0%,transparent 70%)',pointerEvents:'none'}}/>
+      <div style={{display:'inline-flex',alignItems:'center',gap:8,padding:'6px 16px',borderRadius:20,background:'var(--apex-glow)',border:'1px solid rgba(245,166,35,.25)',marginBottom:24,fontSize:'.72rem',fontWeight:700,letterSpacing:'.1em',color:'var(--apex-accent)'}}>
+        ✦ APEX UI — COMPONENT LIBRARY v1.0
+      </div>
+      <h1 style={{fontSize:'3rem',fontWeight:800,letterSpacing:'-.03em',marginBottom:16,lineHeight:1.1}}>
+        Build dashboards<br/><span style={{color:'var(--apex-accent)'}}>10× faster.</span>
+      </h1>
+      <p style={{color:'var(--apex-muted)',fontSize:'1rem',lineHeight:1.7,maxWidth:520,margin:'0 auto 32px'}}>
+        Production-grade React + Tailwind components for analytics & e-commerce dashboards. KPI cards, charts, tables, and AI insight panels — all themed and ready to ship.
+      </p>
+      <div style={{display:'flex',justifyContent:'center',gap:12,flexWrap:'wrap'}}>
+        <button onClick={()=>scrollTo('kpi')} style={{background:'linear-gradient(135deg,var(--apex-accent2),var(--apex-accent))',color:'#0e0e10',border:'none',borderRadius:10,padding:'12px 28px',fontFamily:'Syne',fontWeight:800,fontSize:'.88rem',letterSpacing:'.06em',cursor:'pointer'}}>EXPLORE COMPONENTS →</button>
+        <button style={{background:'transparent',color:'var(--apex-muted)',border:'1px solid var(--apex-border)',borderRadius:10,padding:'12px 28px',fontFamily:'Syne',fontWeight:700,fontSize:'.88rem',letterSpacing:'.06em',cursor:'pointer'}}>npm install apex-ui</button>
+      </div>
+      <div style={{display:'flex',justifyContent:'center',gap:32,marginTop:40}}>
+        {[['4','Components','KPI, Charts, Tables, AI'],['12+','Variants','Every use case covered'],['2','Themes','Dark + Light built-in'],['∞','Customisable','CSS vars + Tailwind tokens']].map(([n,l,s])=>(
+          <div key={l} style={{textAlign:'center'}}>
+            <div style={{fontFamily:'"DM Mono"',fontSize:'1.5rem',fontWeight:500,color:'var(--apex-accent)'}}>{n}</div>
+            <div style={{fontSize:'.78rem',fontWeight:700,marginBottom:2}}>{l}</div>
+            <div style={{fontSize:'.7rem',color:'var(--apex-muted)'}}>{s}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Sticky Nav */}
+    <nav style={{position:'sticky',top:0,zIndex:50,borderBottom:'1px solid var(--apex-border)',background:'var(--apex-bg)',backdropFilter:'blur(12px)',padding:'0 48px',height:52,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+      <div style={{display:'flex',gap:4}}>
+        {[['kpi','KPI Cards'],['charts','Charts'],['tables','Tables'],['ai','AI Panels'],['theming','Theming']].map(([id,l])=>(
+          <div key={id} className={`nav-pill ${activeSection===id?'active':''}`} onClick={()=>scrollTo(id)}>{l}</div>
+        ))}
+      </div>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <span style={{fontSize:'.72rem',color:'var(--apex-muted)'}}>☀</span>
+        <div style={{width:44,height:24,borderRadius:12,background:'var(--apex-surface2)',border:'1px solid var(--apex-border)',cursor:'pointer',position:'relative'}} onClick={()=>setIsDark(!isDark)}>
+          <div style={{position:'absolute',top:3,left:isDark?3:'calc(100% - 21px)',width:18,height:18,borderRadius:'50%',background:'var(--apex-accent)',transition:'left .2s'}}/>
+        </div>
+        <span style={{fontSize:'.72rem',color:'var(--apex-muted)'}}>☽</span>
+      </div>
+    </nav>
+
+    {/* Content */}
+    <main style={{maxWidth:1100,margin:'0 auto',padding:'64px 48px',display:'flex',flexDirection:'column',gap:80}}>
+      <KPISection/>
+      <ChartsSection isDark={isDark}/>
+      <TablesSection/>
+      <AISection/>
+      <ThemingSection/>
+    </main>
+
+    {/* Footer */}
+    <footer style={{borderTop:'1px solid var(--apex-border)',padding:'24px 48px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <div style={{width:24,height:24,background:'linear-gradient(135deg,var(--apex-accent2),var(--apex-accent))',borderRadius:6,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:'#0e0e10'}}>A</div>
+        <span style={{fontWeight:800,fontSize:'.88rem',letterSpacing:'.06em'}}>APEX UI</span>
+      </div>
+      <span style={{fontSize:'.72rem',color:'var(--apex-muted)',fontFamily:'"DM Mono"'}}>React + Tailwind · Powered by Claude AI · © 2026</span>
+    </footer>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

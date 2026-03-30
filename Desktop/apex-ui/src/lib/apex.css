@@ -1,0 +1,98 @@
+/*
+ * apex-ui — Design Token Sheet
+ * Import this once at the root of your app.
+ * Works alongside tailwind.config.js tokens.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+/* ── Dark theme (default) ─────────────────────────────── */
+:root {
+  --apex-bg:       #0e0e10;
+  --apex-surface:  #16161a;
+  --apex-surface2: #1e1e24;
+  --apex-border:   rgba(255, 255, 255, 0.07);
+  --apex-text:     #f0ede8;
+  --apex-muted:    #7a7885;
+  --apex-gold:     #f5a623;
+  --apex-gold2:    #e8813a;
+  --apex-green:    #3ecf8e;
+  --apex-red:      #ff5a5a;
+  --apex-glow:     rgba(245, 166, 35, 0.15);
+}
+
+/* ── Light theme ──────────────────────────────────────── */
+.light,
+[data-theme="light"] {
+  --apex-bg:       #f5f3ef;
+  --apex-surface:  #ffffff;
+  --apex-surface2: #efefeb;
+  --apex-border:   rgba(0, 0, 0, 0.08);
+  --apex-text:     #1a1a1e;
+  --apex-muted:    #8a8794;
+  --apex-gold:     #d4880a;
+  --apex-gold2:    #c26b1e;
+  --apex-green:    #1a9e63;
+  --apex-red:      #e03e3e;
+  --apex-glow:     rgba(212, 136, 10, 0.12);
+}
+
+/* ── Base resets ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--apex-bg);
+  color: var(--apex-text);
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar              { width: 4px; }
+::-webkit-scrollbar-track        { background: var(--apex-bg); }
+::-webkit-scrollbar-thumb        { background: var(--apex-gold); border-radius: 2px; }
+
+/* ── Utility classes (complement Tailwind) ────────────── */
+.apex-card {
+  background: var(--apex-surface);
+  border: 1px solid var(--apex-border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.apex-card:hover {
+  border-color: rgba(245, 166, 35, 0.3);
+  box-shadow: 0 0 0 1px rgba(245,166,35,0.1), 0 8px 40px rgba(0,0,0,0.25);
+}
+
+.apex-badge-up {
+  background: rgba(62, 207, 142, 0.12);
+  color: var(--apex-green);
+  border: 1px solid rgba(62, 207, 142, 0.2);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-family: 'DM Mono', monospace;
+}
+.apex-badge-down {
+  background: rgba(255, 90, 90, 0.12);
+  color: var(--apex-red);
+  border: 1px solid rgba(255, 90, 90, 0.2);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-family: 'DM Mono', monospace;
+}
+
+.apex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.apex-chip-gold  { background: rgba(245,166,35,0.1); color: var(--apex-gold); border: 1px solid rgba(245,166,35,0.2); }
+.apex-chip-green { background: rgba(62,207,142,0.1); color: var(--apex-green); border: 1px solid rgba(62,207,142,0.2); }
